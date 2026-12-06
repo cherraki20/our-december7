@@ -32,8 +32,12 @@ export default function App() {
   const unlock = useCallback(() => {
     saveSession(UNLOCK_STORAGE_KEY, true);
     setUnlocked(true);
-    if (released) setIntro(true);
-  }, [released]);
+    const releaseNow =
+      Date.now() >= Date.parse(anniversary.releaseAt) ||
+      (import.meta.env.DEV && import.meta.env.MODE === "anniversary");
+    setReleased(releaseNow);
+    if (releaseNow) setIntro(true);
+  }, []);
   const release = useCallback(() => {
     setReleased(true);
     setIntro(true);

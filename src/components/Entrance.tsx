@@ -105,14 +105,36 @@ export function Countdown({
 }) {
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, []);
+    const releaseTime = Date.parse(releaseAt);
+    let deadline: ReturnType<typeof setTimeout> | undefined;
+    let completed = false;
+    const refresh = () => {
+      if (completed) return;
+      const current = Date.now();
+      setNow(current);
+      clearTimeout(deadline);
+      const remaining = releaseTime - current;
+      if (remaining <= 0) {
+        completed = true;
+        onRelease();
+      } else {
+        // Release at the exact deadline, independent of the one-second display ticks.
+        deadline = setTimeout(refresh, Math.min(remaining, 2_147_483_647));
+      }
+    };
+    refresh();
+    const timer = setInterval(refresh, 1000);
+    document.addEventListener("visibilitychange", refresh);
+    window.addEventListener("pageshow", refresh);
+    return () => {
+      clearInterval(timer);
+      clearTimeout(deadline);
+      document.removeEventListener("visibilitychange", refresh);
+      window.removeEventListener("pageshow", refresh);
+    };
+  }, [releaseAt, onRelease]);
   const values = countdownParts(releaseAt, now),
     labels = ["Days", "Hours", "Minutes", "Seconds"];
-  useEffect(() => {
-    if (now >= Date.parse(releaseAt)) onRelease();
-  }, [now, releaseAt, onRelease]);
   return (
     <main className="entrance countdown-page" dir={"ltr"}>
       <Ambient />

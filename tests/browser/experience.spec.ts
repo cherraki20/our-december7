@@ -89,14 +89,14 @@ test("decorative gate rejects a wrong code, remembers unlocking on refresh and c
 test("browser-only countdown opens automatically at Casablanca midnight", async ({
   page,
 }) => {
-  await page.clock.setFixedTime(new Date("2026-12-06T23:59:58+01:00"));
+  await page.clock.setFixedTime(new Date("2026-12-06T23:59:58Z"));
   await page.goto("/");
   await page.getByLabel("Enter our special date").fill("07122023");
   await page.getByRole("button", { name: "Unlock our story" }).click();
   await expect(page.locator(".countdown-page")).toBeVisible();
   await page.reload();
   await expect(page.locator(".countdown-page")).toBeVisible();
-  await page.clock.setFixedTime(new Date("2026-12-07T00:00:01+01:00"));
+  await page.clock.setFixedTime(new Date("2026-12-07T00:00:01Z"));
   await page
     .getByRole("button", { name: "Discover Our Story", exact: true })
     .click();

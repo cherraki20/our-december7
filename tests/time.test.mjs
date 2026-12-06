@@ -1,10 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {
-  relationshipDuration,
-  localInstant,
-  countdownParts,
-} from "../src/lib/time.mjs";
+import { readFileSync } from "node:fs";
+import { relationshipDuration, countdownParts } from "../src/lib/time.mjs";
 
 test("relationship duration uses calendar months and Casablanca time", () => {
   assert.deepEqual(
@@ -31,12 +28,29 @@ test("calendar counter handles leap years and Ramadan offsets", () => {
   );
 });
 test("anniversary countdown reaches zero at Casablanca midnight", () => {
-  const target = "2026-12-07T00:00:00+01:00";
-  assert.equal(Date.parse(target), localInstant(2026, 12, 7));
+  const { releaseAt: target, timezone } = JSON.parse(
+    readFileSync(
+      new URL("../src/config/content.json", import.meta.url),
+      "utf8",
+    ),
+  );
+  assert.equal(timezone, "Africa/Casablanca");
+  // Morocco's September 2026 return to GMT makes this midnight 00:00 UTC.
+  // Do not derive it from Intl: older runtimes still ship pre-change tzdb data.
+  assert.equal(Date.parse(target), Date.UTC(2026, 11, 7));
+  assert.deepEqual(
+    countdownParts(target, Date.parse("2026-12-06T23:00:00Z")),
+    [0, 1, 0, 0],
+  );
+  assert.deepEqual(
+    countdownParts(target, Date.parse(target) - 1),
+    [0, 0, 0, 1],
+  );
   assert.deepEqual(
     countdownParts(target, Date.parse(target) - 1000),
     [0, 0, 0, 1],
   );
+  assert.deepEqual(countdownParts(target, Date.parse(target)), [0, 0, 0, 0]);
   assert.deepEqual(
     countdownParts(target, Date.parse(target) + 1000),
     [0, 0, 0, 0],

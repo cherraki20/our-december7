@@ -1,5 +1,7 @@
 import content from "./content.json";
 
+// Morocco returned to GMT on 2026-09-20 (tzdb 2026c). The absolute releaseAt
+// instant avoids outdated browser timezone data interpreting December as UTC+1.
 export const anniversary = content;
 // A decorative browser gate. This code and all assets are public, not secure.
 export const ACCESS_CODE = "07122023";
