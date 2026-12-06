@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play, Volume2, Music2, VolumeX } from "lucide-react";
-import { anniversary, photoUrl } from "../config/anniversary";
+import { anniversary, mediaUrl } from "../config/anniversary";
 import { readSession, saveSession } from "../lib/storage";
 export default function MusicPlayer({
   pausedForVideo = false,
@@ -8,26 +8,13 @@ export default function MusicPlayer({
   pausedForVideo?: boolean;
 }) {
   const audio = useRef<HTMLAudioElement>(null);
-  const [available, setAvailable] = useState<boolean | null>(null);
+  const [available, setAvailable] = useState(true);
   const [playing, setPlaying] = useState(false);
   const [volume, setVolume] = useState(() =>
     readSession("hanouda-volume", 0.45),
   );
   const [expanded, setExpanded] = useState(false);
   const [feedback, setFeedback] = useState("");
-  useEffect(() => {
-    let live = true;
-    fetch(photoUrl(anniversary.song.id), { method: "HEAD" })
-      .then((r) => {
-        if (live) setAvailable(r.ok);
-      })
-      .catch(() => {
-        if (live) setAvailable(false);
-      });
-    return () => {
-      live = false;
-    };
-  }, []);
   useEffect(() => {
     if (audio.current) audio.current.volume = Math.max(0, Math.min(1, volume));
     saveSession("hanouda-volume", volume);
@@ -70,9 +57,9 @@ export default function MusicPlayer({
     >
       <audio
         ref={audio}
-        src={available ? photoUrl("song") : undefined}
+        src={mediaUrl(anniversary.song.id)}
         loop
-        preload="none"
+        preload="metadata"
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
         onError={() => {

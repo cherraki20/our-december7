@@ -6,7 +6,7 @@ import {
 } from "motion/react";
 import { useRef, useState, useEffect } from "react";
 import { Heart, ChevronDown } from "lucide-react";
-import { photoUrl } from "../config/anniversary";
+import { mediaUrl } from "../config/anniversary";
 import { relationshipDuration } from "../lib/time.mjs";
 import { Reveal, Flower, SecretHeart } from "../components/Primitives";
 type NoteProps = {
@@ -57,7 +57,7 @@ export function Hero({ found, onFind }: NoteProps) {
             <div className="photo-outline" />
             <div className="hero-photo">
               <img
-                src={photoUrl("photo-3")}
+                src={mediaUrl("photo-3")}
                 alt={"My beautiful Hanouda in her floral dress"}
                 fetchPriority="high"
               />
@@ -84,12 +84,12 @@ export function Hero({ found, onFind }: NoteProps) {
     </section>
   );
 }
-export function RelationshipCounter({ offset }: { offset: number }) {
-  const [now, setNow] = useState(new Date(Date.now() + offset));
+export function RelationshipCounter() {
+  const [now, setNow] = useState(new Date());
   useEffect(() => {
-    const id = setInterval(() => setNow(new Date(Date.now() + offset)), 1000);
+    const id = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(id);
-  }, [offset]);
+  }, []);
   const values = relationshipDuration(now);
   const labels = ["Years", "Months", "Days", "Hours", "Minutes", "Seconds"];
   return (

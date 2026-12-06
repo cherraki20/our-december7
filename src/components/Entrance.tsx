@@ -3,43 +3,22 @@ import { motion, useReducedMotion } from "motion/react";
 import { Heart, LockKeyhole, Sparkles } from "lucide-react";
 import { Flower, Ambient } from "./Primitives";
 import { countdownParts } from "../lib/time.mjs";
-export type Session = {
-  authenticated: boolean;
-  released: boolean;
-  releaseAt: string;
-  serverNow: number;
-};
-export function Entrance({ onUnlock }: { onUnlock: (s: Session) => void }) {
+import { ACCESS_CODE } from "../config/anniversary";
+export function Entrance({ onUnlock }: { onUnlock: () => void }) {
   const [code, setCode] = useState(""),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
     [unlocked, setUnlocked] = useState(false);
-  async function submit(e: FormEvent) {
+  function submit(e: FormEvent) {
     e.preventDefault();
-    setBusy(true);
     setError("");
-    try {
-      const res = await fetch("/api/auth", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
-      setUnlocked(true);
-      const receivedAt = Date.now();
-      setTimeout(
-        () =>
-          onUnlock({
-            ...data,
-            serverNow: data.serverNow + Date.now() - receivedAt,
-          }),
-        900,
-      );
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Please try again.");
-      setBusy(false);
+    if (code !== ACCESS_CODE) {
+      setError("Think about the day we became us. ♡");
+      return;
     }
+    setBusy(true);
+    setUnlocked(true);
+    setTimeout(onUnlock, 900);
   }
   return (
     <main className="entrance" dir={"ltr"}>
@@ -116,26 +95,24 @@ export function Entrance({ onUnlock }: { onUnlock: (s: Session) => void }) {
   );
 }
 export function Countdown({
-  session,
+  releaseAt,
   onRelease,
-  offset,
   onLogout,
 }: {
-  session: Session;
+  releaseAt: string;
   onRelease: () => void;
-  offset: number;
   onLogout: () => void;
 }) {
-  const [now, setNow] = useState(Date.now() + offset);
+  const [now, setNow] = useState(Date.now());
   useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now() + offset), 1000);
+    const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
-  }, [offset]);
-  const values = countdownParts(session.releaseAt, now),
+  }, []);
+  const values = countdownParts(releaseAt, now),
     labels = ["Days", "Hours", "Minutes", "Seconds"];
   useEffect(() => {
-    if (now >= Date.parse(session.releaseAt)) onRelease();
-  }, [now, session.releaseAt, onRelease]);
+    if (now >= Date.parse(releaseAt)) onRelease();
+  }, [now, releaseAt, onRelease]);
   return (
     <main className="entrance countdown-page" dir={"ltr"}>
       <Ambient />

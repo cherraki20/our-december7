@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ChevronLeft, ChevronRight, Expand, Play } from "lucide-react";
-import { anniversary, photoUrl } from "../config/anniversary";
+import { anniversary, mediaUrl } from "../config/anniversary";
 import {
   Modal,
   Reveal,
@@ -63,7 +63,7 @@ export function Gallery({ found, onFind }: Props) {
                   <img
                     loading="lazy"
                     decoding="async"
-                    src={photoUrl(photo.id)}
+                    src={mediaUrl(photo.id)}
                     style={{ objectPosition: photo.position }}
                     alt={photo.caption}
                   />
@@ -100,7 +100,7 @@ export function Gallery({ found, onFind }: Props) {
                 aria-label={`${"Play video"} ${i + 1}`}
               >
                 <video
-                  src={photoUrl(id) + "#t=0.1"}
+                  src={mediaUrl(id) + "#t=0.1"}
                   preload="metadata"
                   muted
                   playsInline
@@ -132,7 +132,7 @@ export function Gallery({ found, onFind }: Props) {
               <AnimatePresence mode="wait">
                 <motion.img
                   key={active}
-                  src={photoUrl(anniversary.photos[active].id)}
+                  src={mediaUrl(anniversary.photos[active].id)}
                   alt={anniversary.photos[active].caption}
                   initial={{ opacity: reduce ? 1 : 0 }}
                   animate={{ opacity: 1 }}
@@ -170,7 +170,7 @@ export function Gallery({ found, onFind }: Props) {
             className="video-modal"
           >
             <video
-              src={photoUrl(video)}
+              src={mediaUrl(video)}
               controls
               autoPlay
               playsInline

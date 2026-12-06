@@ -8,16 +8,15 @@ export default defineConfig({
   workers: 1,
   reporter: "list",
   use: {
-    baseURL: "http://127.0.0.1:5173",
+    baseURL: "http://127.0.0.1:4173",
     headless: true,
     launchOptions: existsSync(chrome) ? { executablePath: chrome } : {},
     trace: "retain-on-failure",
   },
   webServer: {
-    command: "node scripts/dev.mjs",
-    url: "http://127.0.0.1:5173",
-    reuseExistingServer: process.env.PLAYWRIGHT_REUSE_SERVER === "true",
+    command: "npm run preview -- --port 4173 --strictPort",
+    url: "http://127.0.0.1:4173",
+    reuseExistingServer: false,
     timeout: 30000,
-    env: { PREVIEW_ANNIVERSARY: "true" },
   },
 });
